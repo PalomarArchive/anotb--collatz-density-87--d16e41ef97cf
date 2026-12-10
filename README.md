@@ -1,6 +1,6 @@
 # Explicit positive density for Collatz convergence at $1/2^{2^{2^{116}}}$
 
-Kenny Lau proved, and [Axiom Math formalized](https://github.com/AxiomMath/CollatzPositiveDensity/tree/c2e1f71e5ac8f54292d633cda70d23853c4e2c42), that a positive proportion of integers reach $1$ in logarithmic time under the Collatz map, with the explicit constant $1/2^{2^{2^{163}}}$. This project lowers the constant for target $1$ to $1/2^{2^{2^{116}}}$, with no hypotheses. We prove that for every $N$, at least
+Kenny Lau proved, and [Axiom Math formalized](https://github.com/AxiomMath/CollatzPositiveDensity/tree/c2e1f71e5ac8f54292d633cda70d23853c4e2c42), that a positive proportion of integers reach $1$ in logarithmic time under the Collatz map, with the explicit constant $1/2^{2^{2^{163}}}$. This project improves the constant for target $1$ to $1/2^{2^{2^{116}}}$, with no hypotheses. We prove that for every $N$, at least
 
 $$\left\lfloor N/2^{2^{2^{116}}}\right\rfloor$$
 
