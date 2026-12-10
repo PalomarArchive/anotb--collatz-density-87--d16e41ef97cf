@@ -14,8 +14,7 @@ Here the chain runs at fixed binary time. Backward trajectories are binary words
 
 The seed is the multi-step backward seed of the [$1/2^{2^{2^{156}}}$ package](https://github.com/anotb/collatz-density-156), now at conductor $q$: the exponents of the path lie in disjoint windows, a Fourier covering argument on $\mathbb{Z}/3^n$ shows every residue class is reached, and 100 levels of elementary 3-adic van der Corput differencing bound the window sums of $e(a2^x/3^t)$. The seed is below $2^{2^{2^{116}-2}}$, which gives the density $1/2^{2^{2^{116}}}$. The seed construction is taken from §7 of [Cinna Davis's notes](https://github.com/1337isnot1337/collatz/blob/4cb67ce4ef9c614cda1f5d560f67f852877a957f/research/lau-density-constants.md); the fixed-binary-time chain is new here.
 
-Assuming Korobov's Theorem 4, the van der Corput levels are replaced by Korobov's window bound at the same conductor: with window exponent $\ell=5\cdot2^{87}$, $2^{120}$ seed steps and $T=q+2^{120}$, the inequality $15\cdot10^6\,T^2\le\ell^3$ bounds each length-$L$ window sum used in the cover by $L/81$, for $3
-mid a$ and $2\le t\le T$, which is enough for every block of the covering argument. The seed is then below $2^{2^{2^{90}-2}}$, giving the density $1/2^{2^{2^{90}}}$.
+Assuming Korobov's Theorem 4, the van der Corput levels are replaced by Korobov's window bound at the same conductor: with window exponent $\ell=5\cdot2^{87}$, $2^{120}$ seed steps and $T=q+2^{120}$, the inequality $15\cdot10^6\,T^2\le\ell^3$ bounds each length-$L$ window sum used in the cover by $L/81$, for $3\nmid a$ and $2\le t\le T$, which is enough for every block of the covering argument. The seed is then below $2^{2^{2^{90}-2}}$, giving the density $1/2^{2^{2^{90}}}$.
 
 ## Read the proof
 
