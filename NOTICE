@@ -1,0 +1,31 @@
+Explicit positive density for Collatz convergence at 1/2^2^2^116
+Copyright 2026 Rahil Banthia. Apache License, Version 2.0.
+
+This work builds on Kenny Lau's paper "Explicit positive lower density for the
+Collatz Conjecture" (hexagon:2610.00249) and its Lean formalization by Axiom Math,
+https://github.com/AxiomMath/CollatzPositiveDensity, commit
+c2e1f71e5ac8f54292d633cda70d23853c4e2c42, released under Apache-2.0
+(Copyright (c) 2026 Axiom Math). The upstream license is retained in
+attribution/CollatzPositiveDensity/. No endorsement is implied.
+
+The 1039 files under CollatzPosDens/ are unchanged upstream sources: the import
+closure of the proofs. Their Git blob hashes at the upstream commit are recorded
+in provenance/upstream-files.json and checked by scripts/check_upstream.py.
+The upstream challenge and solution files, the library root CollatzPosDens.lean
+and six modules not imported by the proofs are omitted.
+
+Challenge.lean copies the definitions collatz, ReachWithin and collatzAccel word
+for word from the upstream Challenge/Basic.lean and adapts its t = 1 statements.
+The constant is new.
+
+Added by Rahil Banthia, with AI assistance as disclosed in formalization.yaml:
+- Level/FixedTime/: the fixed-binary-time density chain, its kernel-checked
+  budget certificate and the seed at a general conductor (16 files);
+- Level/ (other files, from https://github.com/anotb/collatz-density-156): the
+  multi-step seed construction, the covering argument on ZMod 3^n, the 3-adic
+  van der Corput levels, earlier conditional routes and a parametric
+  seed-height version of the upstream density chain (15 files);
+- Challenge.lean, Solution.lean, comparator.json, formalization.yaml, README.md,
+  NOTICE, provenance/, scripts/ and the Palomar workflow.
+
+Mathlib and its pinned dependencies retain their own licenses.
