@@ -31,8 +31,9 @@ sources:
   type: paper
   relationship: formalizes
   note: Companion paper. Its density 1/2^2^2^116 for target 1 is the unconditional statement
-    proved here, and its Theorem thm:k90 (with Lemmas lem:k90-blk and lem:kor-window) is the
-    conditional 1/2^2^2^90 statement.
+    proved here, and its Theorem thm:k90 is the conditional 1/2^2^2^90 statement. The Lean proof
+    of the latter uses the common-endpoint estimate in the proof of Theorem thm:k90 and the
+    uniform window bound of Lemma lem:kor-window.
 - title: Explicit positive lower density for the Collatz Conjecture
   authors:
   - Kenny Lau
@@ -134,8 +135,10 @@ automation:
   notes: Rahil Banthia directed the work and maintains the project. Lau's paper and the upstream
     formalization are credited in the sources and NOTICE.
 fidelity:
-  divergences: The three challenge definitions and the step bounds are those of the upstream
-    challenge; only the density constant changes. KorobovThm4Base2 specialises Korobov's Theorem 4
+  divergences: All four statements preserve Lau's definitions, counting convention and clock
+    bounds. The unconditional pair improves the density constant to 1/2^2^2^116. The second pair
+    improves it to 1/2^2^2^90 assuming KorobovThm4Base2, the base-2, modulus-3^α case of Korobov's
+    Theorem 4. KorobovThm4Base2 specialises Korobov's Theorem 4
     to base 2 and p = 3 (so β = 1), defines r by P^r = 3^α, and adds 2 ≤ P, which only restricts
     the hypothesis.
 review:
