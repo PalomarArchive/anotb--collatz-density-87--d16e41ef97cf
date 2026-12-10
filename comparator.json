@@ -3,7 +3,9 @@
   "solution_module": "Solution",
   "theorem_names": [
     "Collatz116.positive_density_collatz_reaches_one",
-    "Collatz116.positive_density_collatz_and_collatzAccel_reaches_one"
+    "Collatz116.positive_density_collatz_and_collatzAccel_reaches_one",
+    "Collatz116.positive_density_collatz_reaches_one_of_korobov",
+    "Collatz116.positive_density_collatz_and_collatzAccel_reaches_one_of_korobov"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

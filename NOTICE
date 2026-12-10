@@ -20,7 +20,8 @@ The constant is new.
 
 Added by Rahil Banthia, with AI assistance as disclosed in formalization.yaml:
 - Level/FixedTime/: the fixed-binary-time density chain, its kernel-checked
-  budget certificate and the seed at a general conductor (16 files);
+  budget certificate, the seed at a general conductor and the conditional
+  Korobov seed (17 files);
 - Level/ (other files, from https://github.com/anotb/collatz-density-156): the
   multi-step seed construction, the covering argument on ZMod 3^n, the 3-adic
   van der Corput levels, earlier conditional routes and a parametric
