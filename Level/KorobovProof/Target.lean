@@ -1,6 +1,7 @@
 module
 
 public import Level.FixedTime.Korobov
+public import Level.KorobovProof.Gain
 
 /-!
 # G3: the fixed-window target (pinned statements)
@@ -33,8 +34,24 @@ def windowC : ℕ := 2000
 theorem windowBound_uniform {ℓ b T : ℕ} (hb : 2 ^ 69 ≤ b) (hℓ : 3 * b + 12 ≤ ℓ) (hT : 3 ≤ T)
     (hN : (T - 2) / b < 2 ^ 38) (hbN : windowC * ((T - 2) / b) ^ 2 ≤ b) :
     ∀ t, 3 ≤ t → t ≤ T - 1 → WindowBound t (2 * 3 ^ ℓ) (1 / 81) := by
-  sorry
-
+  intro t ht3 htT
+  have hbig : 2 ^ 46 ≤ ℓ := by
+    have := (Nat.pow_le_pow_right (n := 2) (by norm_num) (by norm_num : 46 ≤ 69)).trans hb
+    omega
+  by_cases hlow : t ≤ 40 * ℓ
+  · -- low conductors: the seed schedule (`gen_windowBound`, `a = 45`, `i = 41`)
+    have h := gen_windowBound (a := 45) (i := 41) (T := 40 * ℓ) (ℓ := ℓ) (by norm_num)
+      (by norm_num) (by omega) (by omega) (by omega) hlow
+    intro a ha x₀
+    exact (h a ha x₀).trans (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))
+  · -- high conductors: G1, G2 and the shift average (`window_high`)
+    push Not at hlow
+    have hb0 : 0 < b := by omega
+    have hN' : (t - 1) / b ≤ (T - 2) / b := Nat.div_le_div_right (by omega)
+    refine window_high (by omega) hℓ (by omega) ((Nat.le_div_iff_mul_le hb0).2 (by omega))
+      (lt_of_le_of_lt hN' (lt_of_lt_of_le hN (by norm_num))) ?_
+    simp only [windowC, sq] at hbN
+    exact le_trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul hN' hN')) hbN
 
 /-- **Form A at conductor `q` from the uniform window theorem**, general parameters. -/
 theorem formAq_of_window {q ℓ b s H R : ℕ} (hb : 2 ^ 69 ≤ b) (hℓ : 3 * b + 12 ≤ ℓ) (hs3 : 3 ≤ s)
