@@ -1,7 +1,7 @@
 module
 
 public import Level.FixedTime.Korobov
-public import Level.KorobovProof.Gain
+public import Level.KorobovProof.Sharp
 
 /-!
 # G3: the fixed-window target (pinned statements)
@@ -10,8 +10,8 @@ Every milestone of the Korobov discharge aims at the statements below (reconstru
 
 * `windowBound_uniform`: under `b ≥ 2^69`, `3b + 12 ≤ ℓ`, `N = (T - 2)/b < 2^38` and `C N² ≤ b`,
   every conductor `3 ≤ t ≤ T - 1` has `WindowBound t (2·3^ℓ) (1/81)`. The constant `C` is
-  `windowC`; reconstruction §5 reaches `C = 1176` (Row B `K = 87`), and Row B `K = 90` needs only
-  `C ≤ 256320`.
+  `windowC = 1176`, as in reconstruction §5. Degrees `n < 1000` use the crude G1 (`b ≥ 2^69`
+  gives `2000 n² ≤ b`), larger degrees the sharp G1 (`Sharp.lean`).
 * `density_90`, `density_87`: the challenge counts at density `1 / 2^2^2^K` with **no**
   hypothesis, through `formAq_of_windowBound` (`Level/FixedTime/Seed.lean`) exactly as
   `density_of_korobov_90` uses it.
@@ -28,7 +28,7 @@ namespace CollatzPosDens.Level.KorobovProof
 open DesignP FixedTime
 
 /-- The constant in the hypothesis `windowC · N² ≤ b` of the uniform window theorem. -/
-def windowC : ℕ := 2000
+def windowC : ℕ := 1176
 
 /-- **G3, uniform window theorem.** -/
 theorem windowBound_uniform {ℓ b T : ℕ} (hb : 2 ^ 69 ≤ b) (hℓ : 3 * b + 12 ≤ ℓ) (hT : 3 ≤ T)
@@ -48,10 +48,21 @@ theorem windowBound_uniform {ℓ b T : ℕ} (hb : 2 ^ 69 ≤ b) (hℓ : 3 * b + 
     push Not at hlow
     have hb0 : 0 < b := by omega
     have hN' : (t - 1) / b ≤ (T - 2) / b := Nat.div_le_div_right (by omega)
-    refine window_high (by omega) hℓ (by omega) ((Nat.le_div_iff_mul_le hb0).2 (by omega))
-      (lt_of_le_of_lt hN' (lt_of_lt_of_le hN (by norm_num))) ?_
+    have hn120 : 120 ≤ (t - 1) / b := (Nat.le_div_iff_mul_le hb0).2 (by omega)
+    have hn' : (t - 1) / b < 3 ^ 24 := lt_of_le_of_lt hN' (lt_of_lt_of_le hN (by norm_num))
+    have hsq : (t - 1) / b * ((t - 1) / b) ≤ (T - 2) / b * ((T - 2) / b) :=
+      Nat.mul_le_mul hN' hN'
+    have h24 : 24 * ((t - 1) / b) ≤ (t - 1) / b * ((t - 1) / b) :=
+      Nat.mul_le_mul_right _ (by omega)
     simp only [windowC, sq] at hbN
-    exact le_trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul hN' hN')) hbN
+    refine window_high (by omega) hℓ (by omega) (by omega) hn' (by omega) ?_
+    intro a' Q hQ hcop hQb
+    by_cases hsmall : (t - 1) / b < 1000
+    · -- moderate degree: `b ≥ 2^69` already gives the crude condition
+      have : (t - 1) / b * ((t - 1) / b) < 1000 * 1000 := Nat.mul_lt_mul'' hsmall hsmall
+      exact dsum_le hn120 hn' (by omega) a' Q hQ hcop hQb
+    · -- large degree: the sharp G1 under `1176 N² ≤ b`
+      exact dsum_le_sharp (by omega) hn' (by omega) a' Q hQ hcop hQb
 
 /-- **Form A at conductor `q` from the uniform window theorem**, general parameters. -/
 theorem formAq_of_window {q ℓ b s H R : ℕ} (hb : 2 ^ 69 ≤ b) (hℓ : 3 * b + 12 ≤ ℓ) (hs3 : 3 ≤ s)
@@ -107,6 +118,14 @@ theorem density_87 (N : ℕ) :
     ⌊(1 / 2 ^ 2 ^ 2 ^ 87 : ℚ) * N⌋₊ ≤
     #{n ∈ range N | Odd n ∧ ReachWithin collatz 1 n ⌊(10.46 : ℝ) * Real.log n⌋₊ ∧
       ReachWithin collatzAccel 1 n ⌊(3.4881 : ℝ) * Real.log n⌋₊} := by
-  sorry
+  have hA : FormAq rowB.q (2 ^ (2 ^ 87 - 2)) (2 ^ 320) := by
+    refine formAq_rowB_of_window (ℓ := 5 * 2 ^ 84) (b := (5 * 2 ^ 84 - 12) / 3) (by norm_num)
+      (by norm_num) ?_ ?_ ?_ height_87
+    all_goals (rw [rowB_q]; norm_num [windowC])
+  have he := exponent_bounds_of_le (a := 2 ^ 87 - 2) (by norm_num)
+  rw [show 2 ^ 87 - 2 + 2 = 2 ^ 87 by norm_num] at he
+  exact Sched.density_of_formAq (e := 2 ^ 87) (c := 2 ^ 352) rowB_good hA
+    (by exact_mod_cast mkRow_aR_one_le rowB_range) (by exact_mod_cast stepBound_le_clock)
+    he.1 he.2 N
 
 end CollatzPosDens.Level.KorobovProof

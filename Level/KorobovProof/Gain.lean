@@ -14,13 +14,13 @@ Reconstruction §5, crude version (the blueprint's half-range axes) at `k = 4n²
   `min(kX^d, √Q + kX^d/√Q) ≤ (k+1) X^((3d-n)/2)`, and the product is at most
   `(k+1)^n X^(D - n(n-2)/16)`.
 * `rho_pow_le`, `rho_pow_ge`: `1/512 ≤ ρ^(3n) ≤ 1/20` (from `e^3 > 20`, `e^6 < 512`).
-* `dsum_le`: for `120 ≤ n < 3^24`, `2000 n² ≤ b`, `X = 3^b` and coefficients satisfying (5),
+* `dsum_le_gen`, `dsum_le`: for `120 ≤ n < 3^24`, `2000 n² ≤ b`, `X = 3^b` and (5),
   `|S| ≤ X²/82`.
-* `window_high`: for `n = ⌊(t-1)/b⌋` in that range and `3b + 12 ≤ ℓ`,
+* `window_high`: for `n = ⌊(t-1)/b⌋`, `3b + 12 ≤ ℓ` and any bound `|S| ≤ X²/82` at degree `n`,
   `WindowBound t (2·3^ℓ) (1/81)`.
 
-**Deviation.** This is the crude G1 (`windowC = 2000`). The sharp G1 (middle axes, `g(z)`),
-needed for `b ≥ 1176 N²` (Row B `K = 87`), is not formalized here.
+This file has the crude G1 (half-range axes). The sharp G1 (middle axes, `g(z)`) is in
+`Sharp.lean`.
 -/
 
 @[expose] public section
@@ -262,8 +262,16 @@ theorem final_numeric {n b : ℕ} (hn : 120 ≤ n) (hb : 2000 * (n * n) ≤ b) :
     _ = _ := by
         rw [← rpow_natCast (3 : ℝ) b, ← rpow_mul (by norm_num)]
 
-/-- **G2.** -/
-theorem dsum_le {n b : ℕ} (hn : 120 ≤ n) (hn' : n < 3 ^ 24) (hb : 2000 * (n * n) ≤ b)
+/-- **G2**, for any axis saving `s`: if the axis product is at most `(k+1)^n X^(D - s)` and the
+constants fit into `X^(s - D/20)`, then `|S| ≤ X²/82`. -/
+theorem dsum_le_gen {n b : ℕ} {s : ℝ} (hn : 120 ≤ n) (hn' : n < 3 ^ 24) (hbl : 13312 * n ≤ b)
+    (hprodQ : ∀ Q : Fin n → ℕ, (∀ i : Fin n, ((3 : ℝ) ^ b) ^ (n - (i.1 + 1)) ≤ Q i ∧
+        (Q i : ℝ) ≤ ((3 : ℝ) ^ b) ^ (n - (i.1 + 1) + 2)) →
+      ∏ j : Fin n, min (((4 * (n * n) : ℕ) : ℝ) * ((3 : ℝ) ^ b) ^ (j.1 + 1))
+          (√(Q j : ℝ) + ((4 * (n * n) : ℕ) : ℝ) * ((3 : ℝ) ^ b) ^ (j.1 + 1) / √(Q j : ℝ)) ≤
+        (((4 * (n * n) : ℕ) : ℝ) + 1) ^ n * ((3 : ℝ) ^ b) ^ (Dn n - s))
+    (hnum : (3 : ℝ) ^ (107 * (n * n) * (3 * n) + 50 * n) * 82 ^ ((4 * (n * n)) ^ 2) ≤
+      ((3 : ℝ) ^ b) ^ (s - Dn n / 20))
     (a' : Fin n → ℤ) (Q : Fin n → ℕ) (hQ : ∀ i, 0 < Q i)
     (hcop : ∀ i, IsCoprime (a' i) (Q i : ℤ))
     (hQb : ∀ i : Fin n, (3 ^ b) ^ (n - (i.1 + 1)) ≤ Q i ∧ Q i ≤ (3 ^ b) ^ (n - (i.1 + 1) + 2)) :
@@ -279,9 +287,10 @@ theorem dsum_le {n b : ℕ} (hn : 120 ≤ n) (hn' : n < 3 ^ 24) (hb : 2000 * (n 
   have hlen : (6 * n : ℝ) ≤ ((3 ^ b : ℕ) : ℝ) ^ (rho n ^ (3 * n) / n) := by
     have hρ := rho_pow_ge (n := n) (by omega)
     have hb' : (26 : ℝ) ≤ (b : ℝ) * (rho n ^ (3 * n) / n) := by
-      have hbR : 2000 * ((n : ℝ) * n) ≤ b := by exact_mod_cast hb
+      have hbR : 13312 * (n : ℝ) ≤ b := by exact_mod_cast hbl
       rw [mul_div_assoc', le_div_iff₀ (by positivity)]
-      nlinarith
+      have := mul_le_mul_of_nonneg_left hρ (Nat.cast_nonneg b)
+      linarith
     have h6 : (6 * n : ℝ) ≤ (3 : ℝ) ^ (26 : ℝ) := by
       rw [show (26 : ℝ) = ((26 : ℕ) : ℝ) by norm_num, rpow_natCast]
       have : 6 * n ≤ 3 ^ 26 := by omega
@@ -296,7 +305,7 @@ theorem dsum_le {n b : ℕ} (hn : 120 ≤ n) (hn' : n < 3 ^ 24) (hb : 2000 * (n 
   rw [show n * n + 3 * n * n = 4 * (n * n) by ring] at hJ
   simp only [Nat.cast_pow, Nat.cast_ofNat] at hJ
   -- the product
-  have hprod := prod_axis_le (k := 4 * (n * n)) (by omega) hX1 Q fun i =>
+  have hprod := hprodQ Q fun i =>
     ⟨by exact_mod_cast (hQb i).1, by exact_mod_cast (hQb i).2⟩
   -- constants
   have hC := Cst_le hn hn' (3 * n) le_rfl
@@ -317,8 +326,8 @@ theorem dsum_le {n b : ℕ} (hn : 120 ≤ n) (hn' : n < 3 ^ 24) (hb : 2000 * (n 
   have hXr : ∀ e : ℝ, 0 ≤ X ^ e := fun e => (rpow_pos_of_pos hX0 e).le
   -- combine
   have hE : (X : ℝ) ^ (2 * k * (k - 1)) * X ^ (2 * (k : ℝ) - Dn n + Dn n / 20) *
-      X ^ (Dn n - (n : ℝ) * (n - 2) / 16) =
-      X ^ ((2 * k ^ 2 : ℕ) : ℝ) / X ^ ((n : ℝ) * (n - 2) / 16 - Dn n / 20) := by
+      X ^ (Dn n - s) =
+      X ^ ((2 * k ^ 2 : ℕ) : ℝ) / X ^ (s - Dn n / 20) := by
     rw [← rpow_natCast X (2 * k * (k - 1)), ← rpow_add hX0, ← rpow_add hX0, ← rpow_sub hX0]
     congr 1
     have hk : (((2 * k * (k - 1) : ℕ)) : ℝ) = 2 * (k : ℝ) * (k - 1) := by
@@ -338,14 +347,14 @@ theorem dsum_le {n b : ℕ} (hn : 120 ≤ n) (hn' : n < 3 ^ 24) (hb : 2000 * (n 
             (√(Q j : ℝ) + (k : ℝ) * X ^ (j.1 + 1) / √(Q j : ℝ)) := hDS
       _ ≤ X ^ (2 * k * (k - 1)) *
             (Cst n (3 * n) * X ^ (2 * (k : ℝ) - Dn n + Dn n * rho n ^ (3 * n))) *
-            (((k : ℝ) + 1) ^ n * X ^ (Dn n - (n : ℝ) * (n - 2) / 16)) :=
+            (((k : ℝ) + 1) ^ n * X ^ (Dn n - s)) :=
           mul_le_mul (mul_le_mul_of_nonneg_left hJ (pow_nonneg hX0.le _)) hprod
             (prod_nonneg fun j _ => le_min (hXk _)
               (add_nonneg (sqrt_nonneg _) (div_nonneg (hXk _) (sqrt_nonneg _))))
             (mul_nonneg (pow_nonneg hX0.le _) (mul_nonneg (Cst_nonneg n _) (hXr _)))
       _ ≤ X ^ (2 * k * (k - 1)) *
             ((3 : ℝ) ^ (107 * (n * n) * (3 * n)) * X ^ (2 * (k : ℝ) - Dn n + Dn n / 20)) *
-            ((3 : ℝ) ^ (50 * n) * X ^ (Dn n - (n : ℝ) * (n - 2) / 16)) :=
+            ((3 : ℝ) ^ (50 * n) * X ^ (Dn n - s)) :=
           mul_le_mul (mul_le_mul_of_nonneg_left
               (mul_le_mul hC (rpow_le_rpow_of_exponent_le hX1 he) (hXr _) (by positivity))
               (pow_nonneg hX0.le _))
@@ -354,28 +363,41 @@ theorem dsum_le {n b : ℕ} (hn : 120 ≤ n) (hn' : n < 3 ^ 24) (hb : 2000 * (n 
             (mul_nonneg (pow_nonneg hX0.le _) (mul_nonneg (by positivity) (hXr _)))
       _ = (3 : ℝ) ^ (107 * (n * n) * (3 * n) + 50 * n) *
             (X ^ (2 * k * (k - 1)) * X ^ (2 * (k : ℝ) - Dn n + Dn n / 20) *
-              X ^ (Dn n - (n : ℝ) * (n - 2) / 16)) := by
+              X ^ (Dn n - s)) := by
           rw [pow_add]
           ring
       _ = (3 : ℝ) ^ (107 * (n * n) * (3 * n) + 50 * n) *
-            (X ^ ((2 * k ^ 2 : ℕ) : ℝ) / X ^ ((n : ℝ) * (n - 2) / 16 - Dn n / 20)) := by
+            (X ^ ((2 * k ^ 2 : ℕ) : ℝ) / X ^ (s - Dn n / 20)) := by
           rw [hE]
       _ ≤ X ^ ((2 * k ^ 2 : ℕ) : ℝ) / 82 ^ (k ^ 2) := by
-          have hpos := rpow_pos_of_pos hX0 ((n : ℝ) * (n - 2) / 16 - Dn n / 20)
-          have hfin := final_numeric hn hb
-          rw [← hkdef, ← hXdef] at hfin
+          have hpos := rpow_pos_of_pos hX0 (s - Dn n / 20)
+          have hfin := hnum
           rw [mul_div_assoc', div_le_div_iff₀ hpos (by positivity)]
           nlinarith [mul_le_mul_of_nonneg_left hfin (hXr ((2 * k ^ 2 : ℕ) : ℝ))]
       _ = (X ^ 2 / 82) ^ (k ^ 2) := by
           rw [div_pow, rpow_natCast, pow_mul]
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) (pow_ne_zero 2 (by omega))).1 hmain
 
+/-- **G2**, crude G1: `2000 n² ≤ b`. -/
+theorem dsum_le {n b : ℕ} (hn : 120 ≤ n) (hn' : n < 3 ^ 24) (hb : 2000 * (n * n) ≤ b)
+    (a' : Fin n → ℤ) (Q : Fin n → ℕ) (hQ : ∀ i, 0 < Q i)
+    (hcop : ∀ i, IsCoprime (a' i) (Q i : ℤ))
+    (hQb : ∀ i : Fin n, (3 ^ b) ^ (n - (i.1 + 1)) ≤ Q i ∧ Q i ≤ (3 ^ b) ^ (n - (i.1 + 1) + 2)) :
+    ‖dsum n (3 ^ b) (fun i => (a' i : ℝ) / Q i)‖ ≤ ((3 : ℝ) ^ b) ^ 2 / 82 :=
+  dsum_le_gen hn hn' (by nlinarith)
+    (fun Q' hQ' => prod_axis_le (by omega) (one_le_pow₀ (by norm_num)) Q' hQ')
+    (final_numeric hn hb) a' Q hQ hcop hQb
+
 
 /-! ### The high-conductor window -/
 
 theorem window_high {ℓ b t : ℕ} (hb1 : 1 ≤ b) (hℓ : 3 * b + 12 ≤ ℓ) (ht : 2 ≤ t)
-    (hn : 120 ≤ (t - 1) / b) (hn' : (t - 1) / b < 3 ^ 24)
-    (hbn : 2000 * (((t - 1) / b) * ((t - 1) / b)) ≤ b) :
+    (hn : 1 ≤ (t - 1) / b) (hn' : (t - 1) / b < 3 ^ 24) (hb24 : 24 * ((t - 1) / b) ≤ b)
+    (hds : ∀ (a' : Fin ((t - 1) / b) → ℤ) (Q : Fin ((t - 1) / b) → ℕ), (∀ i, 0 < Q i) →
+      (∀ i, IsCoprime (a' i) (Q i : ℤ)) →
+      (∀ i : Fin ((t - 1) / b), (3 ^ b) ^ ((t - 1) / b - (i.1 + 1)) ≤ Q i ∧
+        Q i ≤ (3 ^ b) ^ ((t - 1) / b - (i.1 + 1) + 2)) →
+      ‖dsum ((t - 1) / b) (3 ^ b) (fun i => (a' i : ℝ) / Q i)‖ ≤ ((3 : ℝ) ^ b) ^ 2 / 82) :
     WindowBound t (2 * 3 ^ ℓ) (1 / 81) := by
   have hd1 := Nat.div_mul_le_self (t - 1) b
   have hd2 := Nat.lt_div_mul_add (a := t - 1) (b := b) (by omega)
@@ -390,10 +412,10 @@ theorem window_high {ℓ b t : ℕ} (hb1 : 1 ≤ b) (hℓ : 3 * b + 12 ≤ ℓ) 
     calc n ! ≤ n ^ n := Nat.factorial_le_pow n
       _ < (3 ^ 24) ^ n := Nat.pow_lt_pow_left hn' (by omega)
       _ = 3 ^ (24 * n) := by rw [← pow_mul]
-      _ ≤ 3 ^ b := Nat.pow_le_pow_right (by norm_num) (by nlinarith)
+      _ ≤ 3 ^ b := Nat.pow_le_pow_right (by norm_num) hb24
   intro a ha x₀
   have h := window_le_of_dsum hb1 hbn1 htb hfac (σ := ((3 : ℝ) ^ b) ^ 2 / 82)
-    (fun a' Q hQ hcop hQb => dsum_le hn hn' hbn a' Q hQ hcop hQb) ha x₀ (2 * 3 ^ ℓ)
+    hds ha x₀ (2 * 3 ^ ℓ)
   refine h.trans ?_
   have hX0 : (0 : ℝ) < ((3 : ℝ) ^ b) ^ 2 := by positivity
   have h3 : (3 : ℝ) ^ (b - 1) * ((3 : ℝ) ^ b) ^ 2 * 3 ^ 13 ≤ 3 ^ ℓ := by
