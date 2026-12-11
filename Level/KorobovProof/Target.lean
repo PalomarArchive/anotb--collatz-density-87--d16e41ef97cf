@@ -4,17 +4,17 @@ public import Level.FixedTime.Korobov
 public import Level.KorobovProof.Sharp
 
 /-!
-# G3: the fixed-window target (pinned statements)
+# G3: the uniform window theorem and the unconditional densities
 
-Every milestone of the Korobov discharge aims at the statements below (reconstruction §5–§7).
+The assembly of the Korobov-free route (reconstruction §5–§7, paper Section 9).
 
 * `windowBound_uniform`: under `b ≥ 2^69`, `3b + 12 ≤ ℓ`, `N = (T - 2)/b < 2^38` and `C N² ≤ b`,
   every conductor `3 ≤ t ≤ T - 1` has `WindowBound t (2·3^ℓ) (1/81)`. The constant `C` is
   `windowC = 1176`, as in reconstruction §5. Degrees `n < 1000` use the crude G1 (`b ≥ 2^69`
   gives `2000 n² ≤ b`), larger degrees the sharp G1 (`Sharp.lean`).
-* `density_90`, `density_87`: the challenge counts at density `1 / 2^2^2^K` with **no**
-  hypothesis, through `formAq_of_windowBound` (`Level/FixedTime/Seed.lean`) exactly as
-  `density_of_korobov_90` uses it.
+* `density_90`, `density_87`, `density_87_collatz`: the challenge counts at density
+  `1 / 2^2^2^K` with **no** hypothesis, through `formAq_of_windowBound`
+  (`Level/FixedTime/Seed.lean`) exactly as `density_of_korobov_90` uses it.
 
 The heights are compared through `height_90_of` (`3^80 < 2^127`, referee item G1).
 -/
@@ -82,6 +82,7 @@ theorem formAq_of_window {q ℓ b s H R : ℕ} (hb : 2 ^ 69 ≤ b) (hℓ : 3 * b
     have := Nat.mul_le_mul_left s h3
     nlinarith
 
+set_option exponentiation.threshold 512 in
 /-- **Form A, row B, from the uniform window theorem.** -/
 theorem formAq_rowB_of_window {ℓ b H : ℕ} (hb : 2 ^ 69 ≤ b) (hℓ : 3 * b + 12 ≤ ℓ)
     (hℓQ : ℓ ≤ rowB.q + 2 ^ 120 - 1) (hN : (rowB.q + 2 ^ 120 - 2) / b < 2 ^ 38)
@@ -127,5 +128,13 @@ theorem density_87 (N : ℕ) :
   exact Sched.density_of_formAq (e := 2 ^ 87) (c := 2 ^ 352) rowB_good hA
     (by exact_mod_cast mkRow_aR_one_le rowB_range) (by exact_mod_cast stepBound_le_clock)
     he.1 he.2 N
+
+/-- **Ordinary clock alone**, density `1 / 2^2^2^87`, unconditional. -/
+theorem density_87_collatz (N : ℕ) :
+    ⌊(1 / 2 ^ 2 ^ 2 ^ 87 : ℚ) * N⌋₊ ≤
+    #{n ∈ range N | ReachWithin collatz 1 n ⌊(10.46 : ℝ) * Real.log n⌋₊} := by
+  refine (density_87 N).trans (card_le_card fun n hn => ?_)
+  simp only [mem_filter] at hn ⊢
+  exact ⟨hn.1, hn.2.2.1⟩
 
 end CollatzPosDens.Level.KorobovProof

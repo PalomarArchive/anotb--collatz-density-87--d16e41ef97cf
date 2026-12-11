@@ -1,4 +1,4 @@
-Explicit positive density for Collatz convergence at 1/2^2^2^116
+Explicit positive density for Collatz convergence at 1/2^2^2^87
 Copyright 2026 Rahil Banthia. Apache License, Version 2.0.
 
 This work builds on Kenny Lau's paper "Explicit positive lower density for the
@@ -19,9 +19,13 @@ for word from the upstream Challenge/Basic.lean and adapts its t = 1 statements.
 The constant is new.
 
 Added by Rahil Banthia, with AI assistance as disclosed in formalization.yaml:
-- Level/FixedTime/: the fixed-binary-time density chain, its kernel-checked
-  budget certificate, the seed at a general conductor and the conditional
-  Korobov seed (17 files);
+- Level/KorobovProof/: the explicit finite-window theorem by the classical
+  Vinogradov mean-value method and Korobov's double-sum argument, and the
+  assembly of the density 1/2^2^2^87 (16 files);
+- Level/FixedTime/ (from https://github.com/anotb/collatz-density-116): the
+  fixed-binary-time density chain, its kernel-checked budget certificate, the
+  seed at a general conductor and the earlier conditional Korobov seed
+  (17 files);
 - Level/ (other files, from https://github.com/anotb/collatz-density-156): the
   multi-step seed construction, the covering argument on ZMod 3^n, the 3-adic
   van der Corput levels, earlier conditional routes and a parametric

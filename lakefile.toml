@@ -21,8 +21,8 @@ rev = "065356127b1dc0016f66b7283ce0ce2c4055aa55"
 name = "CollatzPosDens"
 globs = ["CollatzPosDens.+"]
 
-# The additions: the fixed-binary-time chain, the seed construction, the van der Corput levels
-# and the parametric chain.
+# The additions: the fixed-binary-time chain, the finite-window proof, the seed construction,
+# the van der Corput levels and the parametric chain.
 [[lean_lib]]
 name = "Level"
 globs = ["Level.+"]

@@ -1,18 +1,17 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: 'Explicit positive density for Collatz convergence at 1/2^2^2^116'
-  description: A Lean proof that for every N at least ⌊N/2^2^2^116⌋ of the odd n < N reach 1 within
+  name: 'Explicit positive density for Collatz convergence at 1/2^2^2^87'
+  description: A Lean proof that for every N at least ⌊N/2^2^2^87⌋ of the odd n < N reach 1 within
     ⌊10.46 log n⌋ Collatz steps and within ⌊3.4881 log n⌋ accelerated Collatz steps, with no
     hypotheses. This improves the constant 1/2^2^2^163 of Kenny Lau's explicit positive-density
     theorem for target 1, as formalized by Axiom Math, and also gives the ordinary clock alone. Lau's
     3-adic density chain is run at fixed binary time, which lowers the conductor from about 2^162 to
     about 2^121.58 (the schedule row B). The seed is a multi-step backward Syracuse seed at that
-    conductor, obtained from a Fourier covering argument on ZMod 3^n with 100 levels of elementary
-    3-adic van der Corput differencing. Two further theorems improve the constant to 1/2^2^2^90,
-    for both clocks and for the ordinary clock alone, under an explicit hypothesis stating
-    Korobov's 1972 exponential sum bound. At the same conductor, Korobov's bound replaces the van
-    der Corput levels in the window estimates of the seed.
+    conductor, obtained from a Fourier covering argument on ZMod 3^n. Its window sums of
+    e(a 2^x/3^t) are bounded by an explicit finite-window theorem proved here by the classical
+    Vinogradov mean-value method and Korobov's double-sum argument, with explicit constants, at
+    conductors above 40ℓ, and by elementary 3-adic van der Corput differencing below.
   authors:
   - Rahil Banthia
   license: Apache-2.0
@@ -24,16 +23,17 @@ classification:
   msc2020:
   - 11B83
   - 11L07
+  - 11L15
 sources:
 - title: An improved explicit positive-density theorem for the Collatz problem
   authors:
   - Rahil Banthia
   type: paper
   relationship: formalizes
-  note: Companion paper. Its density 1/2^2^2^116 for target 1 is the unconditional statement
-    proved here, and its Theorem thm:k90 is the conditional 1/2^2^2^90 statement. The Lean proof
-    of the latter uses the common-endpoint estimate in the proof of Theorem thm:k90 and the
-    uniform window bound of Lemma lem:kor-window.
+  note: Companion paper. Its Theorem thm:k87 (Row B, density 1/2^2^2^87) is the statement proved
+    here. The window bounds follow Section 9 (explicit finite windows by the classical Vinogradov
+    method), Theorem thm:kf-window with b ≥ 1176 N_*^2, applied with ℓ = 5·2^84 and
+    b = ⌊(ℓ − 12)/3⌋.
 - title: Explicit positive lower density for the Collatz Conjecture
   authors:
   - Kenny Lau
@@ -42,9 +42,9 @@ sources:
   relationship: adapts
   note: Lau's Corollary 1.2 is the t = 1 case of Theorem 1.3 with density 1/2^2^2^163. This project
     keeps its statement and step bounds, runs the density chain at fixed binary time and replaces
-    the seed, which improves the constant to 1/2^2^2^116, and to 1/2^2^2^90 assuming Korobov's
-    Theorem 4. The transfer, mixing, census and Lemma 6.5 estimates are Lau's, used through the
-    upstream formalization. The general-target theorems are not improved and are not restated.
+    the seed, which improves the constant to 1/2^2^2^87. The transfer, mixing, census and Lemma 6.5
+    estimates are Lau's, used through the upstream formalization. The general-target theorems are
+    not improved and are not restated.
 - title: 'CollatzPositiveDensity: Lean formalization of Lau''s theorem'
   authors:
   - Kenny Lau
@@ -65,7 +65,17 @@ sources:
   author_endorsement: not-contacted
   note: Section 7 gives the multi-step seed construction (exponents in disjoint windows of length
     2·3^ℓ, Weyl differencing) and states the constant 1/2^2^2^156 with a written proof. The Lean
-    proof here follows that construction with its own van der Corput schedule.
+    proof here follows that construction; the window sums are bounded by the finite-window theorem
+    above 40ℓ and by its own van der Corput schedule below.
+- title: The Method of Trigonometrical Sums in the Theory of Numbers
+  authors:
+  - I. M. Vinogradov
+  type: other
+  relationship: other
+  note: Classical method. The mean-value recurrence (Level/KorobovProof/Step.lean, Iter.lean)
+    follows Vinogradov's method with the p-adic lifting of Linnik (On Weyl's sums, Mat. Sb.
+    12(54), 1943) and Karatsuba (Math. USSR-Izv. 7, 1973), rederived with explicit constants. The
+    only outside number-theoretic input is Bertrand's postulate, from Mathlib.
 - title: On the distribution of digits in periodic fractions
   authors:
   - N. M. Korobov
@@ -73,8 +83,9 @@ sources:
   type: paper
   relationship: other
   note: Mat. Sb. 89(131) (1972), 654-670; English translation Math. USSR-Sb. 18 (1972), 659-676.
-    Theorem 4 (p. 666) at base 2 and p = 3 is stated as the hypothesis KorobovThm4Base2 of the
-    conditional theorems. It is assumed there, not proved.
+    Reference only. The double-sum argument for powers modulo prime powers is classical and is
+    reproved here with explicit constants (Level/KorobovProof/Holder.lean, Shift.lean). Korobov's
+    Theorem 4 is neither assumed nor used.
 related_formalizations:
 - id: https://github.com/AxiomMath/CollatzPositiveDensity/tree/c2e1f71e5ac8f54292d633cda70d23853c4e2c42
   relationship: builds-on
@@ -82,17 +93,21 @@ related_formalizations:
     commit used here proves Lau's constant 1/2^2^2^163. Reuses the upstream development unchanged
     and adds the Level library. Level/clock_mninternal.lean adapts the upstream final count to
     multi-step seeds, and Level/Param.lean makes the seed height a parameter.
+- id: https://github.com/anotb/collatz-density-116/tree/501d4ec4adde02e97df3195695ce84460321a9c8
+  relationship: builds-on
+  note: The same statements at 1/2^2^2^116, and at 1/2^2^2^90 under the hypothesis
+    KorobovThm4Base2. Its fixed-binary-time chain (Level/FixedTime) and row B seed interface are
+    included here unchanged; Level/KorobovProof replaces the hypothesis by a proof of the finite
+    window bound and lowers the height to 87.
 - id: https://github.com/anotb/collatz-density-156
   relationship: builds-on
   note: The same statements at 1/2^2^2^156. Its Level library (the multi-step seed, the covering
-    argument, the van der Corput levels and the parametric chain) is included here, and
-    Level/FixedTime/Seed.lean generalizes its seed to any conductor.
+    argument, the van der Corput levels and the parametric chain) is included here.
 status:
-  scope: 'Proves the t = 1 statements of the upstream challenge with the constant 1/2^2^2^116: the
-    joint ordinary and accelerated clock count, and the ordinary clock alone. Proves both again
-    with 1/2^2^2^90 under the hypothesis KorobovThm4Base2. The general-target theorems of the
-    upstream challenge are not restated. Four intentional Challenge proof holes state the
-    targets.'
+  scope: 'Proves the t = 1 statements of the upstream challenge with the constant 1/2^2^2^87: the
+    joint ordinary and accelerated clock count, and the ordinary clock alone, with no hypotheses.
+    The general-target theorems of the upstream challenge are not restated. Two intentional
+    Challenge proof holes state the targets.'
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -105,80 +120,68 @@ automation:
     models:
     - claude-opus-5-5
     framework: Claude Code through T3 Code
-    tool_setup: 'The multi-step seed construction is taken from section 7 of Cinna Davis''s notes:
-      backward Syracuse paths with exponents in disjoint windows of length 2·3^ℓ, validity and the
-      target residue reduced to one congruence modulo 3^(q+r), and a Fourier covering argument
-      with Weyl/van der Corput bounds on the window sums. Apart from the differencing schedule, the
-      conductor and the parametrisation needed for Lean, the seed construction is used as Davis
-      gives it; here it runs at the row B conductor with the a = 115 schedule (100 van der Corput
-      levels). Everything else added in Level/ is the agents'' work. The fixed-binary-time
-      propagation chain (Level/FixedTime) was designed by Claude agents from an idea proposed by
-      OpenAI GPT via Codex: binary words of fixed length per generation, the block and terminal
-      families, the schedules rows A and B, and the budget certificate checked by decide +kernel.
-      Claude agents wrote all of its proofs, generalised the seed to any conductor
-      (Level/FixedTime/Seed.lean), chose the van der Corput schedules and checked their
-      parameters, made the seed height a parameter of the upstream density chain
-      (Level/Param.lean), adapted the upstream final count to multi-step seeds
-      (Level/clock_mninternal.lean), wrote the remaining Level library proofs, checked axioms, and
-      prepared this registry package. A Claude agent also ported the conditional 1/2^2^2^90
-      theorem to Lean (Level/FixedTime/Korobov.lean): the Korobov window bounds of the
-      1/2^2^2^156 package, a sharper single-window criterion, and the row B seed and assembly.'
+    tool_setup: 'Claude agents wrote all of the Lean proofs added here. Level/KorobovProof (16
+      files) formalizes the finite-window theorem of the companion paper''s Section 9: the rational
+      Fourier operator bounds, the Hölder double-sum inequality, the moment identity on finite
+      grids, factorial clearing and the reduced denominators, the shift average, the integer
+      lifting lemma (Newton identities and Vieta in ZMod p^n), the one-step mean-value count with a
+      Bertrand prime, the iteration with real exponents, the Fourier gain with the middle axes, and
+      the uniform window theorem with b ≥ 1176 N^2, assembled into density_87 through the row B
+      seed interface of Level/FixedTime. The multi-step seed construction is taken from section 7
+      of Cinna Davis''s notes, as in the 1/2^2^2^116 package. The fixed-binary-time propagation
+      chain (Level/FixedTime) was designed by Claude agents from an idea proposed by OpenAI GPT via
+      Codex. Claude agents also checked axioms and prepared this registry package.'
   - method: agent
     models:
     - gpt-6.2-astra
+    framework: Codex through T3 Code
+    tool_setup: GPT reconstructed the explicit finite-window argument (the Vinogradov mean-value
+      recurrence with Linnik–Karatsuba lifting, Korobov's double-sum argument and the numerical
+      window at Row B 87) that Section 9 of the paper writes up and the Lean proof follows. Earlier,
+      GPT proposed running Lau's density chain at fixed binary time.
+  - method: agent
+    models:
+    - claude-opus-5-5
     - gemini-4-neon
-    framework: Codex and Antigravity through T3 Code
-    tool_setup: GPT proposed running Lau's density chain at fixed binary time. Independent
-      adversarial review of the written 1/2^2^2^116 argument, each with its own
-      numerical audit script, and of the Lean development at 1/2^2^2^156, each with a standalone
-      Lean check file.
+    framework: Claude Code and Antigravity through T3 Code
+    tool_setup: Independent adversarial review of the written finite-window argument, with exact
+      arithmetic checks of its constants and brute-force tests of the finite lemmas, and an audit of
+      the Lean development from a fresh build.
   notes: Rahil Banthia directed the work and maintains the project. Lau's paper and the upstream
     formalization are credited in the sources and NOTICE.
 fidelity:
-  divergences: All four statements preserve Lau's definitions, counting convention and clock
-    bounds. The unconditional pair improves the density constant to 1/2^2^2^116. The second pair
-    improves it to 1/2^2^2^90 assuming KorobovThm4Base2, the base-2, modulus-3^α case of Korobov's
-    Theorem 4. KorobovThm4Base2 specialises Korobov's Theorem 4
-    to base 2 and p = 3 (so β = 1), defines r by P^r = 3^α, and adds 2 ≤ P, which only restricts
-    the hypothesis.
+  divergences: Both statements preserve Lau's definitions, counting convention and clock bounds.
+    The density constant is improved to 1/2^2^2^87. There are no hypotheses. The Lean window proof
+    follows Section 9 of the paper with two changes of bookkeeping that do not affect the
+    statement. Degrees below 1000 use a cruder axis bound, sufficient there because b ≥ 2^69. The
+    normalized double-sum bound is 1/82 instead of 3^(-21/5), which still gives 1/81 per window.
 review:
   status: agent-reviewed
   reviewers:
-  - OpenAI GPT (gpt-6.2-astra, via Codex)
+  - Anthropic Claude (claude-opus-5-5, via Claude Code)
   - Google Gemini (gemini-4-neon, via Antigravity)
-  notes: Both reviewers judged the written 1/2^2^2^116 argument correct, with minor revisions that
-    were applied, and judged the Lean development at 1/2^2^2^156, which this package contains, sound.
-    A separate Claude agent audited the Level/FixedTime modules from a fresh build, checked them for
-    sorry and forbidden constructs, printed their axioms, and restated the theorems outside the
-    project namespaces. The conditional 1/2^2^2^90 theorems were added to Lean after these reviews.
-    No human mathematician has reviewed the proof.
+  notes: A Claude referee re-derived every section of the written finite-window argument and checked
+    its constants and the Row B 87 certificate by exact arithmetic; a Gemini referee reviewed it
+    independently. A separate Claude agent rebuilt all 16 Level/KorobovProof modules from scratch
+    under memory caps, printed the axioms of density_87 and density_90 (propext, Classical.choice,
+    Quot.sound), and audited the statements against the paper's Section 9 parameters, finding no
+    loopholes and no statement drift. The Level/FixedTime chain and the seed were reviewed with the
+    1/2^2^2^116 package. No human mathematician has reviewed the proof.
 alignment:
-  namespace: Collatz116
+  namespace: Collatz87
   statements:
-  - source: Lau, Corollary 1.2 (ordinary clock), constant improved to 1/2^2^2^116
-    lean: Collatz116.positive_density_collatz_reaches_one
+  - source: Paper Theorem thm:k87; Lau, Corollary 1.2 (ordinary clock), constant improved to
+      1/2^2^2^87
+    lean: Collatz87.positive_density_collatz_reaches_one
     module: Solution
     status: proved
-    note: Proved by CollatzPosDens.Level.FixedTime.density_unconditional_116_collatz.
-  - source: Lau, Corollary 1.2 (both clocks, odd n), constant improved to 1/2^2^2^116
-    lean: Collatz116.positive_density_collatz_and_collatzAccel_reaches_one
+    note: Proved by CollatzPosDens.Level.KorobovProof.density_87_collatz.
+  - source: Paper Theorem thm:k87; Lau, Corollary 1.2 (both clocks, odd n), constant improved to
+      1/2^2^2^87
+    lean: Collatz87.positive_density_collatz_and_collatzAccel_reaches_one
     module: Solution
     status: proved
-    note: Proved by CollatzPosDens.Level.FixedTime.density_unconditional_116.
-  - source: Paper Theorem thm:k90; Lau, Corollary 1.2 (ordinary clock), constant improved to
-      1/2^2^2^90 assuming Korobov 1972 Theorem 4
-    lean: Collatz116.positive_density_collatz_reaches_one_of_korobov
-    module: Solution
-    status: proved
-    note: Conditional on KorobovThm4Base2, a hypothesis of the theorem, not an axiom. Proved by
-      CollatzPosDens.Level.FixedTime.density_of_korobov_90_collatz.
-  - source: Paper Theorem thm:k90; Lau, Corollary 1.2 (both clocks, odd n), constant improved to
-      1/2^2^2^90 assuming Korobov 1972 Theorem 4
-    lean: Collatz116.positive_density_collatz_and_collatzAccel_reaches_one_of_korobov
-    module: Solution
-    status: proved
-    note: Conditional on KorobovThm4Base2, a hypothesis of the theorem, not an axiom. Proved by
-      CollatzPosDens.Level.FixedTime.density_of_korobov_90.
+    note: Proved by CollatzPosDens.Level.KorobovProof.density_87.
 acknowledgements: Kenny Lau and Axiom Math for the theorem and its formalization; Cinna Davis for
-  the seed construction; N. M. Korobov's exponential sum bound; Mathlib, Lean and Comparator
-  developers.
+  the seed construction; the classical exponential-sum methods of Vinogradov, Linnik, Karatsuba and
+  Korobov; Mathlib, Lean and Comparator developers.
